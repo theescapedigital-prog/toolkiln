@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Converter: UPPER, lower, Title, camelCase, snake_case, kebab-case</title>
+<meta name="description" content="Convert text between uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case and kebab-case. Free and runs in your browser.">
+<link rel="canonical" href="https://example.pages.dev/case-converter/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case Converter: UPPER, lower, Title, camelCase, snake_case, kebab-case">
+<meta property="og:description" content="Convert text between uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case and kebab-case. Free and runs in your browser.">
+<meta property="og:url" content="https://example.pages.dev/case-converter/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Case Converter","description":"Convert text between uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case and kebab-case. Free and runs in your browser.","url":"https://example.pages.dev/case-converter/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between camelCase and PascalCase?","acceptedAnswer":{"@type":"Answer","text":"camelCase starts with a lowercase letter (myVariable). PascalCase starts with a capital (MyVariable)."}},{"@type":"Question","name":"Does Title Case follow style guides?","acceptedAnswer":{"@type":"Answer","text":"No. It capitalises every word. Edit small words like \"a\" and \"of\" by hand if your style guide requires it."}},{"@type":"Question","name":"Can I convert code identifiers?","acceptedAnswer":{"@type":"Answer","text":"Yes. It splits existing camelCase and snake_case names into words before converting."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Text case converter</h1>
+<p class="lead">Paste text and convert it to the case you need with one click.</p>
+<section class="tool" aria-label="Case Converter">
+<label for="in">Your text</label>
+<textarea id="in" spellcheck="false" style="min-height:130px">the quick brown fox jumps over the lazy dog</textarea>
+<div class="row" id="btns">
+<button data-c="upper">UPPERCASE</button><button data-c="lower">lowercase</button><button data-c="title">Title Case</button>
+<button data-c="sentence">Sentence case</button><button data-c="camel">camelCase</button><button data-c="pascal">PascalCase</button>
+<button data-c="snake">snake_case</button><button data-c="kebab">kebab-case</button><button data-c="const">CONSTANT_CASE</button>
+</div>
+<label for="out">Result</label>
+<textarea id="out" readonly spellcheck="false" style="min-height:130px"></textarea>
+<div class="row"><button class="ghost" data-copy="#out">Copy result</button></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>Different places expect different capitalisation. Headlines use title case, code uses camelCase or snake_case, URLs use kebab-case, and constants are written in capital letters with underscores. This tool converts between them instantly.</p>
+<p>For the programming cases, the text is split into words at spaces, punctuation and existing camelCase boundaries, then rejoined in the chosen style. Title case here capitalises the first letter of every word and does not apply style-guide rules for small words like "of" or "the".</p>
+<p>Your text is processed in your browser and is not uploaded.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>What is the difference between camelCase and PascalCase?</summary><p>camelCase starts with a lowercase letter (myVariable). PascalCase starts with a capital (MyVariable).</p></details>
+<details><summary>Does Title Case follow style guides?</summary><p>No. It capitalises every word. Edit small words like "a" and "of" by hand if your style guide requires it.</p></details>
+<details><summary>Can I convert code identifiers?</summary><p>Yes. It splits existing camelCase and snake_case names into words before converting.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/password-generator/">Password Generator</a> <a href="/word-counter/">Word and Character Counter</a> <a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a></p>
+</section>
+<script>
+
+function words(t){
+  return t.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_\-]+/g,' ').split(/[^A-Za-z0-9\u00C0-\u024F]+/).filter(Boolean);
+}
+function cap(w){return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}
+var f={
+  upper:function(t){return t.toUpperCase()},
+  lower:function(t){return t.toLowerCase()},
+  title:function(t){return t.toLowerCase().replace(/(^|[\s\-(])([a-z\u00E0-\u00FF])/g,function(m,a,b){return a+b.toUpperCase()})},
+  sentence:function(t){return t.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z\u00E0-\u00FF])/g,function(m,a,b){return a+b.toUpperCase()})},
+  camel:function(t){var w=words(t);return w.map(function(x,i){return i?cap(x):x.toLowerCase()}).join('')},
+  pascal:function(t){return words(t).map(cap).join('')},
+  snake:function(t){return words(t).map(function(x){return x.toLowerCase()}).join('_')},
+  kebab:function(t){return words(t).map(function(x){return x.toLowerCase()}).join('-')},
+  const:function(t){return words(t).map(function(x){return x.toUpperCase()}).join('_')}
+};
+$$('#btns button').forEach(function(b){b.onclick=function(){$('#out').value=f[b.getAttribute('data-c')]($('#in').value)}});
+$('#out').value=f.title($('#in').value);
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

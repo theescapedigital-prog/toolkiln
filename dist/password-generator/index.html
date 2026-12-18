@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Password Generator: Strong Passwords in Your Browser</title>
+<meta name="description" content="Generate strong random passwords with your chosen length and character types. Uses the browser's secure random generator and never sends anything to a server.">
+<link rel="canonical" href="https://example.pages.dev/password-generator/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Random Password Generator: Strong Passwords in Your Browser">
+<meta property="og:description" content="Generate strong random passwords with your chosen length and character types. Uses the browser's secure random generator and never sends anything to a server.">
+<meta property="og:url" content="https://example.pages.dev/password-generator/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Password Generator","description":"Generate strong random passwords with your chosen length and character types. Uses the browser's secure random generator and never sends anything to a server.","url":"https://example.pages.dev/password-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it safe to generate passwords on a website?","acceptedAnswer":{"@type":"Answer","text":"This one runs entirely in your browser with the Web Crypto API and never sends data. If you prefer, use the generator built into your password manager."}},{"@type":"Question","name":"How long should my password be?","acceptedAnswer":{"@type":"Answer","text":"At least 16 random characters for important accounts. Use two-factor authentication as well."}},{"@type":"Question","name":"Why avoid look-alike characters?","acceptedAnswer":{"@type":"Answer","text":"Characters like O and 0 are easy to mix up when you must type a password by hand."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Random password generator</h1>
+<p class="lead">Create a strong random password. It is generated on your device and never stored or sent anywhere.</p>
+<section class="tool" aria-label="Password Generator">
+<div class="row"><input type="text" id="out" readonly style="flex:1;min-width:220px;font-size:16px" aria-label="Generated password">
+<button id="gen">New</button><button class="ghost" data-copy="#out">Copy</button></div>
+<div id="strength" class="msg" role="status"></div>
+<div class="row"><label for="len" style="margin:0">Length: <b id="lv">16</b></label><input type="range" id="len" min="8" max="64" value="16" style="width:220px"></div>
+<div class="row">
+<label style="margin:0"><input type="checkbox" id="lo" checked>a-z</label>
+<label style="margin:0"><input type="checkbox" id="up" checked>A-Z</label>
+<label style="margin:0"><input type="checkbox" id="nu" checked>0-9</label>
+<label style="margin:0"><input type="checkbox" id="sy" checked>Symbols</label>
+<label style="margin:0"><input type="checkbox" id="am">Avoid look-alikes (O 0 l 1 I)</label>
+</div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>Long, random passwords are far harder to guess than words with substitutions. This generator picks each character with the browser's cryptographically secure random source and guarantees at least one character from every type you select.</p>
+<p>Passwords are created in your browser and are not stored or transmitted. Use a different password for every account and keep them in a password manager. Length matters more than symbols, so prefer 16 characters or more.</p>
+<p>The entropy figure is an estimate based on length and character pool, assuming a truly random choice.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Is it safe to generate passwords on a website?</summary><p>This one runs entirely in your browser with the Web Crypto API and never sends data. If you prefer, use the generator built into your password manager.</p></details>
+<details><summary>How long should my password be?</summary><p>At least 16 random characters for important accounts. Use two-factor authentication as well.</p></details>
+<details><summary>Why avoid look-alike characters?</summary><p>Characters like O and 0 are easy to mix up when you must type a password by hand.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/case-converter/">Case Converter</a> <a href="/word-counter/">Word and Character Counter</a> <a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a></p>
+</section>
+<script>
+
+function rnd(n){
+  var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n,x;
+  do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);
+  return x%n;
+}
+function go(){
+  var len=+$('#len').value;$('#lv').textContent=len;
+  var sets=[];
+  var am=$('#am').checked;
+  function clean(s){return am?s.replace(/[O0l1I]/g,''):s}
+  if($('#lo').checked)sets.push(clean('abcdefghijklmnopqrstuvwxyz'));
+  if($('#up').checked)sets.push(clean('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+  if($('#nu').checked)sets.push(clean('0123456789'));
+  if($('#sy').checked)sets.push('!@#$%^&*()-_=+[]{};:,.?');
+  var st=$('#strength');
+  if(!sets.length){$('#out').value='';setMsg(st,'Select at least one character type.',false);return;}
+  var all=sets.join(''),pw=[];
+  sets.forEach(function(s){pw.push(s.charAt(rnd(s.length)))});
+  while(pw.length<len)pw.push(all.charAt(rnd(all.length)));
+  for(var i=pw.length-1;i>0;i--){var j=rnd(i+1),t=pw[i];pw[i]=pw[j];pw[j]=t}
+  $('#out').value=pw.join('');
+  var bits=Math.round(len*Math.log(all.length)/Math.log(2));
+  setMsg(st,'About '+bits+' bits of entropy'+(bits>=80?' (strong)':bits>=60?' (fair)':' (weak: increase length)'),bits>=60);
+}
+$('#gen').onclick=go;
+$$('input').forEach(function(e){e.addEventListener('input',go)});go();
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

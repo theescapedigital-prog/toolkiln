@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base64 Encode and Decode Online (UTF-8 Safe)</title>
+<meta name="description" content="Encode text to Base64 or decode Base64 back to text. Supports UTF-8 and URL-safe Base64. Runs entirely in your browser.">
+<link rel="canonical" href="https://example.pages.dev/base64-encode-decode/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Base64 Encode and Decode Online (UTF-8 Safe)">
+<meta property="og:description" content="Encode text to Base64 or decode Base64 back to text. Supports UTF-8 and URL-safe Base64. Runs entirely in your browser.">
+<meta property="og:url" content="https://example.pages.dev/base64-encode-decode/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Base64 Encoder and Decoder","description":"Encode text to Base64 or decode Base64 back to text. Supports UTF-8 and URL-safe Base64. Runs entirely in your browser.","url":"https://example.pages.dev/base64-encode-decode/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Base64 secure?","acceptedAnswer":{"@type":"Answer","text":"No. It only changes how data is written. Anyone can reverse it, so it provides no confidentiality."}},{"@type":"Question","name":"Why does decoding fail?","acceptedAnswer":{"@type":"Answer","text":"The text may contain characters outside the Base64 alphabet, be cut short, or decode to bytes that are not valid UTF-8 text, such as an image."}},{"@type":"Question","name":"What is URL-safe Base64?","acceptedAnswer":{"@type":"Answer","text":"A variant that replaces + with - and / with _ and often removes the = padding so the value can sit inside a URL without escaping."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Base64 encoder and decoder</h1>
+<p class="lead">Convert text to Base64 or back again. Works with emoji and non-English text, and supports URL-safe output.</p>
+<section class="tool" aria-label="Base64 Encoder and Decoder">
+<div class="cols">
+<div><label for="in">Input</label><textarea id="in" spellcheck="false" placeholder="Hello, world"></textarea></div>
+<div><label for="out">Output</label><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<div class="row">
+<button id="enc">Encode</button><button id="dec" class="ghost">Decode</button>
+<label style="margin:0 0 0 8px"><input type="checkbox" id="urlsafe">URL-safe (use - and _, no padding)</label>
+<button class="ghost" data-copy="#out">Copy result</button>
+</div>
+<div id="msg" class="msg" role="status"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>Base64 turns binary data into plain text using 64 safe characters (A to Z, a to z, 0 to 9, plus and slash). It is used to embed small files in HTML or CSS, to carry data in JSON, and in HTTP Basic authentication headers.</p>
+<p>This tool encodes text as UTF-8 first, so characters outside basic English, such as accented letters and emoji, survive a round trip. The URL-safe option swaps plus and slash for hyphen and underscore and drops the trailing equals signs, which is the form used in JWTs and many URLs.</p>
+<p>Base64 is an encoding, not encryption. Anyone can decode it, so never use it to hide secrets.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Is Base64 secure?</summary><p>No. It only changes how data is written. Anyone can reverse it, so it provides no confidentiality.</p></details>
+<details><summary>Why does decoding fail?</summary><p>The text may contain characters outside the Base64 alphabet, be cut short, or decode to bytes that are not valid UTF-8 text, such as an image.</p></details>
+<details><summary>What is URL-safe Base64?</summary><p>A variant that replaces + with - and / with _ and often removes the = padding so the value can sit inside a URL without escaping.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a> <a href="/text-diff/">Text Diff Checker</a></p>
+</section>
+<script>
+
+var i=$('#in'),o=$('#out'),m=$('#msg'),u=$('#urlsafe');
+function toB64(t){
+  var bytes=new TextEncoder().encode(t),s='';
+  for(var k=0;k<bytes.length;k++)s+=String.fromCharCode(bytes[k]);
+  return btoa(s);
+}
+function fromB64(b){
+  var s=atob(b),bytes=new Uint8Array(s.length);
+  for(var k=0;k<s.length;k++)bytes[k]=s.charCodeAt(k);
+  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+}
+$('#enc').onclick=function(){
+  var r=toB64(i.value);
+  if(u.checked)r=r.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  o.value=r;setMsg(m,'Encoded',true);
+};
+$('#dec').onclick=function(){
+  try{
+    var s=i.value.trim().replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length%4)s+='=';
+    o.value=fromB64(s);setMsg(m,'Decoded',true);
+  }catch(e){o.value='';setMsg(m,'Not valid Base64 text (or not UTF-8 text once decoded).',false);}
+};
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

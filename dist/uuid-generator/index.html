@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UUID Generator: Create Random UUID v4 Online</title>
+<meta name="description" content="Generate random version 4 UUIDs (GUIDs) in bulk. Choose uppercase or no hyphens. Uses your browser's secure random generator.">
+<link rel="canonical" href="https://example.pages.dev/uuid-generator/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="UUID Generator: Create Random UUID v4 Online">
+<meta property="og:description" content="Generate random version 4 UUIDs (GUIDs) in bulk. Choose uppercase or no hyphens. Uses your browser's secure random generator.">
+<meta property="og:url" content="https://example.pages.dev/uuid-generator/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"UUID Generator","description":"Generate random version 4 UUIDs (GUIDs) in bulk. Choose uppercase or no hyphens. Uses your browser's secure random generator.","url":"https://example.pages.dev/uuid-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these UUIDs truly unique?","acceptedAnswer":{"@type":"Answer","text":"Version 4 UUIDs have 122 random bits. The chance of a duplicate is negligible for practical purposes."}},{"@type":"Question","name":"What is the difference between UUID and GUID?","acceptedAnswer":{"@type":"Answer","text":"GUID is Microsoft's name for the same 128-bit identifier. The formats are compatible."}},{"@type":"Question","name":"Can I use a UUID as a password?","acceptedAnswer":{"@type":"Answer","text":"No. Use a proper password generator and a password manager for secrets."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>UUID v4 generator</h1>
+<p class="lead">Generate one or many random UUIDs (version 4). They are created in your browser with a cryptographically secure random source.</p>
+<section class="tool" aria-label="UUID Generator">
+<div class="row">
+<label for="n" style="margin:0">How many</label><input type="number" id="n" min="1" max="500" value="5" style="width:90px">
+<label style="margin:0"><input type="checkbox" id="up">Uppercase</label>
+<label style="margin:0"><input type="checkbox" id="nh">No hyphens</label>
+<button id="gen">Generate</button><button class="ghost" data-copy="#out">Copy all</button>
+</div>
+<textarea id="out" readonly spellcheck="false" style="min-height:160px"></textarea>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>A UUID (universally unique identifier), also called a GUID, is a 128-bit value written as 32 hex digits in five groups, such as <code>123e4567-e89b-42d3-a456-426614174000</code>. Version 4 UUIDs are random, which makes collisions so unlikely that systems generate them without checking a central database.</p>
+<p>Developers use UUIDs as database keys, file names, request ids and test data. This generator uses the browser's <code>crypto</code> API, which is suitable for identifiers.</p>
+<p>A UUID is not a secret. Do not use one as a password or an access token on its own.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Are these UUIDs truly unique?</summary><p>Version 4 UUIDs have 122 random bits. The chance of a duplicate is negligible for practical purposes.</p></details>
+<details><summary>What is the difference between UUID and GUID?</summary><p>GUID is Microsoft's name for the same 128-bit identifier. The formats are compatible.</p></details>
+<details><summary>Can I use a UUID as a password?</summary><p>No. Use a proper password generator and a password manager for secrets.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a></p>
+</section>
+<script>
+
+var o=$('#out');
+function uuid(){
+  if(crypto.randomUUID)return crypto.randomUUID();
+  var b=crypto.getRandomValues(new Uint8Array(16));
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+  var h=Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function gen(){
+  var n=Math.max(1,Math.min(500,parseInt($('#n').value,10)||1)),out=[];
+  for(var k=0;k<n;k++){
+    var u=uuid();
+    if($('#nh').checked)u=u.replace(/-/g,'');
+    if($('#up').checked)u=u.toUpperCase();
+    out.push(u);
+  }
+  o.value=out.join('\n');
+}
+$('#gen').onclick=gen;gen();
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

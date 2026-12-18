@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regex Tester Online: Test JavaScript Regular Expressions</title>
+<meta name="description" content="Test JavaScript regular expressions against sample text. See every match, its position and capture groups instantly in your browser.">
+<link rel="canonical" href="https://example.pages.dev/regex-tester/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Regex Tester Online: Test JavaScript Regular Expressions">
+<meta property="og:description" content="Test JavaScript regular expressions against sample text. See every match, its position and capture groups instantly in your browser.">
+<meta property="og:url" content="https://example.pages.dev/regex-tester/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester","description":"Test JavaScript regular expressions against sample text. See every match, its position and capture groups instantly in your browser.","url":"https://example.pages.dev/regex-tester/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my pattern work in Python but not here?","acceptedAnswer":{"@type":"Answer","text":"Regex flavours differ. JavaScript does not support some constructs such as possessive quantifiers or inline flags like (?i)."}},{"@type":"Question","name":"Can a pattern freeze the page?","acceptedAnswer":{"@type":"Answer","text":"Patterns with nested repetition can take exponential time on some inputs. If the page hangs, close the tab and simplify the pattern."}},{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Matching runs in your browser."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Regex tester (JavaScript)</h1>
+<p class="lead">Enter a pattern and some test text to see all matches and capture groups. Uses JavaScript regular expression syntax.</p>
+<section class="tool" aria-label="Regex Tester">
+<div class="row">
+<div style="flex:1;min-width:200px"><label for="pat">Pattern</label><input type="text" id="pat" value="(\w+)@(\w+\.com)" spellcheck="false"></div>
+<div style="width:110px"><label for="fl">Flags</label><input type="text" id="fl" value="g" spellcheck="false"></div>
+</div>
+<label for="txt">Test text</label>
+<textarea id="txt" spellcheck="false" style="min-height:120px">Contact asha@example.com or dev@site.com</textarea>
+<div id="msg" class="msg" role="status"></div>
+<div id="res"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>Regular expressions describe text patterns. They are used for validating input, searching logs and rewriting strings. This tester uses your browser's own JavaScript engine, so results match what <code>String.prototype.match</code> and <code>RegExp</code> do in web apps and Node.js.</p>
+<p>Common flags: <code>g</code> finds every match, <code>i</code> ignores case, <code>m</code> makes ^ and $ work per line, <code>s</code> lets the dot match newlines, <code>u</code> enables Unicode mode. The g flag is always applied here so that all matches are listed.</p>
+<p>Patterns from other languages may behave differently. Lookbehind, named groups and Unicode property escapes are supported in current browsers but not in very old ones.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Why does my pattern work in Python but not here?</summary><p>Regex flavours differ. JavaScript does not support some constructs such as possessive quantifiers or inline flags like (?i).</p></details>
+<details><summary>Can a pattern freeze the page?</summary><p>Patterns with nested repetition can take exponential time on some inputs. If the page hangs, close the tab and simplify the pattern.</p></details>
+<details><summary>Is my text uploaded?</summary><p>No. Matching runs in your browser.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/text-diff/">Text Diff Checker</a></p>
+</section>
+<script>
+
+var pat=$('#pat'),fl=$('#fl'),txt=$('#txt'),m=$('#msg'),res=$('#res');
+function go(){
+  res.textContent='';
+  var re;
+  try{re=new RegExp(pat.value,fl.value.indexOf('g')<0?fl.value+'g':fl.value);}
+  catch(e){setMsg(m,'Invalid pattern or flags: '+e.message,false);return;}
+  if(!pat.value){setMsg(m,'Enter a pattern.',false);return;}
+  var all=[],mt,guard=0;
+  while((mt=re.exec(txt.value))!==null&&guard++<1000){
+    all.push(mt);
+    if(mt[0]==='')re.lastIndex++;
+  }
+  setMsg(m,all.length+(all.length===1?' match':' matches')+(guard>=1000?' (stopped at 1000)':''),true);
+  all.forEach(function(x,k){
+    var d=document.createElement('pre');d.className='res';
+    var s='#'+(k+1)+'  index '+x.index+'  "'+x[0]+'"';
+    for(var g=1;g<x.length;g++)s+='\n   group '+g+': '+(x[g]===undefined?'(no match)':'"'+x[g]+'"');
+    if(x.groups)for(var n in x.groups)s+='\n   named '+n+': '+x.groups[n];
+    d.textContent=s;res.appendChild(d);
+  });
+}
+[pat,fl,txt].forEach(function(e){e.addEventListener('input',go)});go();
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

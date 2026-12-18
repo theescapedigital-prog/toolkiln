@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT Decoder: View Header and Payload Online (No Upload)</title>
+<meta name="description" content="Decode a JSON Web Token to read its header, payload and expiry time. Runs locally in your browser, so tokens are never sent anywhere.">
+<link rel="canonical" href="https://example.pages.dev/jwt-decoder/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="JWT Decoder: View Header and Payload Online (No Upload)">
+<meta property="og:description" content="Decode a JSON Web Token to read its header, payload and expiry time. Runs locally in your browser, so tokens are never sent anywhere.">
+<meta property="og:url" content="https://example.pages.dev/jwt-decoder/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JWT Decoder","description":"Decode a JSON Web Token to read its header, payload and expiry time. Runs locally in your browser, so tokens are never sent anywhere.","url":"https://example.pages.dev/jwt-decoder/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this verify the signature?","acceptedAnswer":{"@type":"Answer","text":"No. Verifying needs the secret or public key. This tool only shows what the token claims."}},{"@type":"Question","name":"Is the payload encrypted?","acceptedAnswer":{"@type":"Answer","text":"Standard JWTs are signed, not encrypted. Anyone holding the token can read the payload, so never put secrets in it."}},{"@type":"Question","name":"Why does it say expired?","acceptedAnswer":{"@type":"Answer","text":"The exp claim is a Unix timestamp. If it is earlier than your device's current time the token has expired."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>JWT decoder</h1>
+<p class="lead">Paste a JSON Web Token to read its header and claims. The token is decoded in your browser and is not verified or sent anywhere.</p>
+<section class="tool" aria-label="JWT Decoder">
+<label for="in">JWT</label>
+<textarea id="in" spellcheck="false" style="min-height:110px" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+<div id="msg" class="msg" role="status"></div>
+<h2 style="margin-top:8px">Header</h2><pre class="res" id="hdr"></pre>
+<h2 style="margin-top:8px">Payload</h2><pre class="res" id="pay"></pre>
+<div id="times" class="msg"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>A JSON Web Token (JWT) has three Base64URL parts: a header that names the signing algorithm, a payload of claims such as user id and expiry, and a signature. Developers decode tokens to debug login and API problems.</p>
+<p>This tool reads the header and payload and converts the standard time claims <code>iat</code> (issued at), <code>nbf</code> (not before) and <code>exp</code> (expiry) into readable dates. It does <strong>not</strong> check the signature, so a decoded token is not proof that it is genuine.</p>
+<p>Decoding happens only in your browser. Even so, treat live production tokens as secrets and avoid pasting them into any site you do not trust.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Does this verify the signature?</summary><p>No. Verifying needs the secret or public key. This tool only shows what the token claims.</p></details>
+<details><summary>Is the payload encrypted?</summary><p>Standard JWTs are signed, not encrypted. Anyone holding the token can read the payload, so never put secrets in it.</p></details>
+<details><summary>Why does it say expired?</summary><p>The exp claim is a Unix timestamp. If it is earlier than your device's current time the token has expired.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/regex-tester/">Regex Tester</a> <a href="/text-diff/">Text Diff Checker</a></p>
+</section>
+<script>
+
+var i=$('#in'),m=$('#msg'),h=$('#hdr'),p=$('#pay'),t=$('#times');
+function dec(part){
+  var s=part.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4)s+='=';
+  var raw=atob(s),b=new Uint8Array(raw.length);
+  for(var k=0;k<raw.length;k++)b[k]=raw.charCodeAt(k);
+  return JSON.parse(new TextDecoder().decode(b));
+}
+function go(){
+  h.textContent='';p.textContent='';t.textContent='';t.className='msg';
+  var v=i.value.trim();
+  if(!v){m.textContent='';return;}
+  var parts=v.split('.');
+  if(parts.length<2||parts.length>3){setMsg(m,'A JWT has three parts separated by dots.',false);return;}
+  try{
+    var hd=dec(parts[0]),pl=dec(parts[1]);
+    h.textContent=JSON.stringify(hd,null,2);
+    p.textContent=JSON.stringify(pl,null,2);
+    setMsg(m,'Decoded. The signature has NOT been verified.',true);
+    var lines=[];
+    ['iat','nbf','exp'].forEach(function(k){
+      if(typeof pl[k]==='number')lines.push(k+': '+new Date(pl[k]*1000).toISOString());
+    });
+    if(typeof pl.exp==='number')lines.push(pl.exp*1000<Date.now()?'Status: expired':'Status: not expired');
+    t.textContent=lines.join('  |  ');
+  }catch(e){setMsg(m,'Could not decode this token. Check that it is a complete JWT.',false);}
+}
+i.addEventListener('input',go);
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

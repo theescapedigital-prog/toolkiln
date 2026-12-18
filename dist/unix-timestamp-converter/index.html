@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unix Timestamp Converter: Epoch to Date and Date to Epoch</title>
+<meta name="description" content="Convert Unix timestamps (seconds or milliseconds) to readable dates and convert dates back to epoch time. Shows UTC, local time and the current timestamp.">
+<link rel="canonical" href="https://example.pages.dev/unix-timestamp-converter/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unix Timestamp Converter: Epoch to Date and Date to Epoch">
+<meta property="og:description" content="Convert Unix timestamps (seconds or milliseconds) to readable dates and convert dates back to epoch time. Shows UTC, local time and the current timestamp.">
+<meta property="og:url" content="https://example.pages.dev/unix-timestamp-converter/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Unix Timestamp Converter","description":"Convert Unix timestamps (seconds or milliseconds) to readable dates and convert dates back to epoch time. Shows UTC, local time and the current timestamp.","url":"https://example.pages.dev/unix-timestamp-converter/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I know if a timestamp is in seconds or milliseconds?","acceptedAnswer":{"@type":"Answer","text":"Current times in seconds have 10 digits, and in milliseconds 13 digits. The tool treats values of 100 billion or more as milliseconds."}},{"@type":"Question","name":"What is the year 2038 problem?","acceptedAnswer":{"@type":"Answer","text":"Systems that store Unix time in a signed 32-bit integer overflow on 19 January 2038. Modern systems use 64-bit values."}},{"@type":"Question","name":"Does Unix time include leap seconds?","acceptedAnswer":{"@type":"Answer","text":"No. Every day is treated as exactly 86,400 seconds."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Unix timestamp converter</h1>
+<p class="lead">Convert between Unix epoch time and human-readable dates. Seconds and milliseconds are detected automatically.</p>
+<section class="tool" aria-label="Unix Timestamp Converter">
+<div class="row"><strong>Current Unix time:</strong> <code id="now"></code> <button class="ghost" id="usenow">Use now</button></div>
+<h2 style="margin-top:12px">Timestamp to date</h2>
+<div class="row"><input type="text" id="ts" placeholder="1700000000" style="max-width:260px"><button id="t2d">Convert</button></div>
+<pre class="res" id="r1"></pre>
+<h2 style="margin-top:12px">Date to timestamp</h2>
+<div class="row"><input type="datetime-local" id="dt" style="max-width:260px"><button id="d2t">Convert</button></div>
+<pre class="res" id="r2"></pre>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>Unix time counts the seconds since 1 January 1970 at 00:00:00 UTC, known as the epoch. Databases, logs, APIs and JWTs commonly store times this way because it is compact and independent of time zones.</p>
+<p>Paste a 10-digit number for seconds or a 13-digit number for milliseconds, and the tool shows the matching UTC date, your local date and how long ago or from now it is. The date picker works the other way and uses your device's time zone.</p>
+<p>Timestamps are always in UTC. Only the displayed local time changes with your time zone.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>How do I know if a timestamp is in seconds or milliseconds?</summary><p>Current times in seconds have 10 digits, and in milliseconds 13 digits. The tool treats values of 100 billion or more as milliseconds.</p></details>
+<details><summary>What is the year 2038 problem?</summary><p>Systems that store Unix time in a signed 32-bit integer overflow on 19 January 2038. Modern systems use 64-bit values.</p></details>
+<details><summary>Does Unix time include leap seconds?</summary><p>No. Every day is treated as exactly 86,400 seconds.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a></p>
+</section>
+<script>
+
+var now=$('#now');
+function tick(){now.textContent=Math.floor(Date.now()/1000)}
+tick();setInterval(tick,1000);
+$('#usenow').onclick=function(){$('#ts').value=Math.floor(Date.now()/1000);$('#t2d').click()};
+function rel(ms){
+  var d=ms-Date.now(),a=Math.abs(d)/1000,u='seconds';
+  if(a>=86400){a/=86400;u='days'}else if(a>=3600){a/=3600;u='hours'}else if(a>=60){a/=60;u='minutes'}
+  var n=Math.round(a);return d<0?n+' '+u+' ago':'in '+n+' '+u;
+}
+$('#t2d').onclick=function(){
+  var v=$('#ts').value.trim(),r=$('#r1');
+  if(!/^-?\d+(\.\d+)?$/.test(v)){r.textContent='Enter a number such as 1700000000';return;}
+  var n=Number(v),ms=Math.abs(n)>=1e11?n:n*1000,d=new Date(ms);
+  if(isNaN(d.getTime())){r.textContent='Out of range';return;}
+  r.textContent='Unit detected: '+(Math.abs(n)>=1e11?'milliseconds':'seconds')+'\nUTC:   '+d.toISOString()+'\nLocal: '+d.toString()+'\nRelative: '+rel(ms);
+};
+$('#d2t').onclick=function(){
+  var v=$('#dt').value,r=$('#r2');
+  if(!v){r.textContent='Pick a date and time (interpreted in your local time zone).';return;}
+  var d=new Date(v);
+  r.textContent='Seconds:      '+Math.floor(d.getTime()/1000)+'\nMilliseconds: '+d.getTime()+'\nUTC:          '+d.toISOString();
+};
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

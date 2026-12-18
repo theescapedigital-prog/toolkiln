@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON Formatter and Validator: Pretty Print or Minify Online</title>
+<meta name="description" content="Format, validate and minify JSON in your browser. Paste JSON to pretty print it with 2 or 4 spaces, or compress it. Nothing is uploaded.">
+<link rel="canonical" href="https://example.pages.dev/json-formatter/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="JSON Formatter and Validator: Pretty Print or Minify Online">
+<meta property="og:description" content="Format, validate and minify JSON in your browser. Paste JSON to pretty print it with 2 or 4 spaces, or compress it. Nothing is uploaded.">
+<meta property="og:url" content="https://example.pages.dev/json-formatter/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Formatter and Validator","description":"Format, validate and minify JSON in your browser. Paste JSON to pretty print it with 2 or 4 spaces, or compress it. Nothing is uploaded.","url":"https://example.pages.dev/json-formatter/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my JSON say invalid?","acceptedAnswer":{"@type":"Answer","text":"The most common causes are trailing commas, single quotes instead of double quotes, unquoted keys and comments. Strict JSON allows none of these."}},{"@type":"Question","name":"Does it sort keys or change values?","acceptedAnswer":{"@type":"Answer","text":"No. Keys stay in their original order. Very large numbers may lose precision because JavaScript stores numbers as 64-bit floats."}},{"@type":"Question","name":"Is my data uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Formatting runs in your browser and nothing you paste leaves your device."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>JSON formatter and validator</h1>
+<p class="lead">Paste JSON to check that it is valid, then pretty print or minify it. Everything happens in your browser.</p>
+<section class="tool" aria-label="JSON Formatter and Validator">
+<div class="cols">
+<div><label for="in">Input JSON</label><textarea id="in" spellcheck="false" placeholder='{"name":"Asha","skills":["js","css"]}'></textarea></div>
+<div><label for="out">Result</label><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<div class="row">
+<button id="fmt">Format</button><button id="min" class="ghost">Minify</button>
+<label for="indent" style="margin:0 0 0 8px">Indent</label>
+<select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>
+<button class="ghost" data-copy="#out">Copy result</button>
+</div>
+<div id="msg" class="msg" role="status"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>JSON (JavaScript Object Notation) is the most common format for sending data between web apps and APIs. Raw API responses are often a single long line that is hard to read. Pretty printing adds line breaks and indentation so you can scan the structure.</p>
+<p>This tool parses your input with the browser's built-in <code>JSON.parse</code>. If the text is not valid JSON, the error message tells you what the parser found. Minify removes all optional whitespace, which is useful for smaller request bodies and config values.</p>
+<p>Because parsing happens locally, you can safely paste tokens or customer data while debugging. Nothing is sent to a server.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Why does my JSON say invalid?</summary><p>The most common causes are trailing commas, single quotes instead of double quotes, unquoted keys and comments. Strict JSON allows none of these.</p></details>
+<details><summary>Does it sort keys or change values?</summary><p>No. Keys stay in their original order. Very large numbers may lose precision because JavaScript stores numbers as 64-bit floats.</p></details>
+<details><summary>Is my data uploaded?</summary><p>No. Formatting runs in your browser and nothing you paste leaves your device.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a> <a href="/text-diff/">Text Diff Checker</a></p>
+</section>
+<script>
+
+var i=$('#in'),o=$('#out'),m=$('#msg'),ind=$('#indent');
+function run(min){
+  try{
+    var v=JSON.parse(i.value);
+    o.value=min?JSON.stringify(v):JSON.stringify(v,null,ind.value==='tab'?'\t':+ind.value);
+    setMsg(m,'Valid JSON',true);
+  }catch(e){o.value='';setMsg(m,'Invalid JSON: '+e.message,false);}
+}
+$('#fmt').onclick=function(){run(false)};
+$('#min').onclick=function(){run(true)};
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

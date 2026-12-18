@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://example.pages.dev/</loc></url>
+<url><loc>https://example.pages.dev/base64-encode-decode/</loc></url>
+<url><loc>https://example.pages.dev/case-converter/</loc></url>
+<url><loc>https://example.pages.dev/hash-generator/</loc></url>
+<url><loc>https://example.pages.dev/json-formatter/</loc></url>
+<url><loc>https://example.pages.dev/jwt-decoder/</loc></url>
+<url><loc>https://example.pages.dev/meta-tag-generator/</loc></url>
+<url><loc>https://example.pages.dev/password-generator/</loc></url>
+<url><loc>https://example.pages.dev/regex-tester/</loc></url>
+<url><loc>https://example.pages.dev/robots-txt-generator/</loc></url>
+<url><loc>https://example.pages.dev/slug-generator/</loc></url>
+<url><loc>https://example.pages.dev/text-diff/</loc></url>
+<url><loc>https://example.pages.dev/unix-timestamp-converter/</loc></url>
+<url><loc>https://example.pages.dev/url-encode-decode/</loc></url>
+<url><loc>https://example.pages.dev/utm-link-builder/</loc></url>
+<url><loc>https://example.pages.dev/uuid-generator/</loc></url>
+<url><loc>https://example.pages.dev/word-counter/</loc></url>
+<url><loc>https://example.pages.dev/about/</loc></url>
+<url><loc>https://example.pages.dev/privacy/</loc></url>
+<url><loc>https://example.pages.dev/contact/</loc></url>
+</urlset>

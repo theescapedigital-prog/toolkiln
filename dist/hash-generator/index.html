@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHA-256 Hash Generator Online (SHA-1, SHA-384, SHA-512)</title>
+<meta name="description" content="Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://example.pages.dev/hash-generator/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="SHA-256 Hash Generator Online (SHA-1, SHA-384, SHA-512)">
+<meta property="og:description" content="Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text in your browser. Nothing is uploaded.">
+<meta property="og:url" content="https://example.pages.dev/hash-generator/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SHA Hash Generator","description":"Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text in your browser. Nothing is uploaded.","url":"https://example.pages.dev/hash-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can a hash be reversed?","acceptedAnswer":{"@type":"Answer","text":"Not directly. Attackers guess inputs and compare hashes, which is why short or common inputs are weak."}},{"@type":"Question","name":"Which algorithm should I use?","acceptedAnswer":{"@type":"Answer","text":"Use SHA-256 for checksums and integrity checks. Avoid SHA-1 for anything security related."}},{"@type":"Question","name":"Why no MD5?","acceptedAnswer":{"@type":"Answer","text":"Browsers do not include MD5 in Web Crypto, and it is broken for security. Many checksum tasks work fine with SHA-256."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>SHA-1, SHA-256, SHA-384 and SHA-512 hash generator</h1>
+<p class="lead">Type or paste text to see its SHA hashes instantly. Hashing uses your browser's built-in Web Crypto API.</p>
+<section class="tool" aria-label="SHA Hash Generator">
+<label for="in">Text</label>
+<textarea id="in" spellcheck="false" style="min-height:120px" placeholder="Type here"></textarea>
+<div id="res"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>A cryptographic hash turns any input into a fixed-length fingerprint. The same input always gives the same hash, and a tiny change gives a completely different result. Hashes are used to verify downloads, detect changed files and build signatures.</p>
+<p>This tool computes SHA-1, SHA-256, SHA-384 and SHA-512 using the browser's Web Crypto API. SHA-256 is the usual choice today. SHA-1 is shown for compatibility but is no longer considered safe for security uses.</p>
+<p>Do not store passwords with a plain SHA hash. Password storage needs a slow, salted algorithm such as bcrypt, scrypt or Argon2. MD5 is not offered here because the browser does not provide it.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Can a hash be reversed?</summary><p>Not directly. Attackers guess inputs and compare hashes, which is why short or common inputs are weak.</p></details>
+<details><summary>Which algorithm should I use?</summary><p>Use SHA-256 for checksums and integrity checks. Avoid SHA-1 for anything security related.</p></details>
+<details><summary>Why no MD5?</summary><p>Browsers do not include MD5 in Web Crypto, and it is broken for security. Many checksum tasks work fine with SHA-256.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a> <a href="/text-diff/">Text Diff Checker</a></p>
+</section>
+<script>
+
+var i=$('#in'),res=$('#res');
+var algs=['SHA-1','SHA-256','SHA-384','SHA-512'];
+algs.forEach(function(a,k){
+  var d=document.createElement('div');
+  d.innerHTML='<label>'+a+'</label><div class="row" style="margin-top:0"><pre class="res" id="h'+k+'" style="flex:1;margin:0"></pre><button class="ghost" data-copy="#h'+k+'">Copy</button></div>';
+  res.appendChild(d);
+});
+async function hash(a,t){
+  var b=await crypto.subtle.digest(a,new TextEncoder().encode(t));
+  return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+}
+async function go(){
+  for(var k=0;k<algs.length;k++){$('#h'+k).textContent=await hash(algs[k],i.value);}
+}
+i.addEventListener('input',go);go();
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

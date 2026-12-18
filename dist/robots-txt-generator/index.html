@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robots.txt Generator: Create a robots.txt File Online</title>
+<meta name="description" content="Create a robots.txt file with allow and disallow rules and a sitemap line. Presets for allow all and block all. Runs in your browser.">
+<link rel="canonical" href="https://example.pages.dev/robots-txt-generator/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robots.txt Generator: Create a robots.txt File Online">
+<meta property="og:description" content="Create a robots.txt file with allow and disallow rules and a sitemap line. Presets for allow all and block all. Runs in your browser.">
+<meta property="og:url" content="https://example.pages.dev/robots-txt-generator/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Robots.txt Generator","description":"Create a robots.txt file with allow and disallow rules and a sitemap line. Presets for allow all and block all. Runs in your browser.","url":"https://example.pages.dev/robots-txt-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do I put the file?","acceptedAnswer":{"@type":"Answer","text":"In the root folder of your website so it loads at yourdomain.com/robots.txt. Subfolders are ignored."}},{"@type":"Question","name":"Does Disallow remove a page from Google?","acceptedAnswer":{"@type":"Answer","text":"Not reliably. Use a noindex tag or password protection for pages that must not appear."}},{"@type":"Question","name":"Do all bots obey robots.txt?","acceptedAnswer":{"@type":"Answer","text":"Reputable search engines do. Malicious or careless bots may ignore it."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>Robots.txt generator</h1>
+<p class="lead">Choose which paths crawlers may visit, add your sitemap, and copy a ready-to-upload robots.txt file.</p>
+<section class="tool" aria-label="Robots.txt Generator">
+<div class="cols">
+<div>
+<label for="preset">Preset</label>
+<select id="preset"><option value="custom">Custom rules</option><option value="all">Allow everything</option><option value="none">Block everything</option></select>
+<label for="ua" style="margin-top:10px">User-agent</label><input type="text" id="ua" value="*">
+<label for="dis" style="margin-top:10px">Disallow paths (one per line)</label>
+<textarea id="dis" style="min-height:90px" spellcheck="false">/admin/
+/cart/</textarea>
+<label for="alw" style="margin-top:10px">Allow paths (optional, one per line)</label>
+<textarea id="alw" style="min-height:60px" spellcheck="false"></textarea>
+<label for="sm" style="margin-top:10px">Sitemap URL (optional)</label><input type="url" id="sm" value="https://example.com/sitemap.xml">
+</div>
+<div><label for="out">robots.txt</label><textarea id="out" readonly spellcheck="false" style="min-height:300px"></textarea>
+<div class="row"><button data-copy="#out">Copy</button></div></div>
+</div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>A robots.txt file sits at the root of your site (for example <code>https://example.com/robots.txt</code>) and tells well-behaved crawlers which paths they may fetch. It is commonly used to keep crawlers out of admin areas, carts and search result pages, and to point them to your sitemap.</p>
+<p>Robots.txt controls crawling, not security. Anyone can read the file, and a blocked URL can still appear in search results if other sites link to it. To keep a page out of search results, use a <code>noindex</code> meta tag and do not block the page in robots.txt. Never rely on it to hide private content.</p>
+<p>After uploading the file, check that it loads at the root of your domain and test important pages in Google Search Console.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>Where do I put the file?</summary><p>In the root folder of your website so it loads at yourdomain.com/robots.txt. Subfolders are ignored.</p></details>
+<details><summary>Does Disallow remove a page from Google?</summary><p>Not reliably. Use a noindex tag or password protection for pages that must not appear.</p></details>
+<details><summary>Do all bots obey robots.txt?</summary><p>Reputable search engines do. Malicious or careless bots may ignore it.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/meta-tag-generator/">Meta Tag Generator</a> <a href="/slug-generator/">URL Slug Generator</a> <a href="/utm-link-builder/">UTM Link Builder</a> <a href="/base64-encode-decode/">Base64 Encoder and Decoder</a></p>
+</section>
+<script>
+
+function list(id){return $('#'+id).value.split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean)}
+function go(){
+  var p=$('#preset').value,ua=$('#ua').value.trim()||'*',L=['User-agent: '+ua];
+  if(p==='all')L.push('Allow: /');
+  else if(p==='none')L.push('Disallow: /');
+  else{
+    var d=list('dis'),a=list('alw');
+    if(!d.length&&!a.length)L.push('Disallow:');
+    d.forEach(function(x){L.push('Disallow: '+x)});
+    a.forEach(function(x){L.push('Allow: '+x)});
+  }
+  var sm=$('#sm').value.trim();
+  if(sm){L.push('');L.push('Sitemap: '+sm)}
+  $('#out').value=L.join('\n')+'\n';
+}
+$$('input,textarea,select').forEach(function(e){e.addEventListener('input',go)});go();
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URL Encode and Decode Online (Percent Encoding)</title>
+<meta name="description" content="Percent-encode or decode URLs and query string values in your browser. Choose component or full-URL mode. Nothing is uploaded.">
+<link rel="canonical" href="https://example.pages.dev/url-encode-decode/">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="URL Encode and Decode Online (Percent Encoding)">
+<meta property="og:description" content="Percent-encode or decode URLs and query string values in your browser. Choose component or full-URL mode. Nothing is uploaded.">
+<meta property="og:url" content="https://example.pages.dev/url-encode-decode/">
+<meta property="og:site_name" content="Toolkiln">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/style.css">
+<script src="/common.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"URL Encoder and Decoder","description":"Percent-encode or decode URLs and query string values in your browser. Choose component or full-URL mode. Nothing is uploaded.","url":"https://example.pages.dev/url-encode-decode/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between the two modes?","acceptedAnswer":{"@type":"Answer","text":"Component mode (encodeURIComponent) encodes almost everything, including slashes and question marks. Full URL mode (encodeURI) keeps characters that give a URL its structure."}},{"@type":"Question","name":"Why is a space sometimes a plus sign?","acceptedAnswer":{"@type":"Answer","text":"HTML form submissions encode spaces as + in query strings. This tool uses %20, which is valid everywhere."}},{"@type":"Question","name":"Why does decoding fail?","acceptedAnswer":{"@type":"Answer","text":"A percent sign must be followed by two hex digits. A stray % in the input causes an error."}}]}</script>
+
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Toolkiln</a>
+<nav><a href="/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<h1>URL encoder and decoder</h1>
+<p class="lead">Encode special characters for use in a URL, or decode percent-encoded text back to something readable.</p>
+<section class="tool" aria-label="URL Encoder and Decoder">
+<div class="cols">
+<div><label for="in">Input</label><textarea id="in" spellcheck="false" placeholder="name=Asha & Co&city=Kochi"></textarea></div>
+<div><label for="out">Output</label><textarea id="out" readonly spellcheck="false"></textarea></div>
+</div>
+<div class="row">
+<label for="mode" style="margin:0">Mode</label>
+<select id="mode"><option value="c">Component (query values)</option><option value="u">Full URL</option></select>
+<button id="enc">Encode</button><button id="dec" class="ghost">Decode</button>
+<button class="ghost" data-copy="#out">Copy result</button>
+</div>
+<div id="msg" class="msg" role="status"></div>
+</section>
+<section class="about">
+<h2>About this tool</h2>
+<p>URLs can only contain a limited set of characters. Spaces, ampersands, non-English letters and many symbols must be written as a percent sign followed by two hex digits, for example a space becomes <code>%20</code>.</p>
+<p>Use <strong>component</strong> mode for a single value that goes inside a query string, such as a search term or a redirect address. It also encodes characters like <code>/</code>, <code>?</code>, <code>&amp;</code> and <code>=</code>. Use <strong>full URL</strong> mode to encode a whole address while leaving its structure characters in place.</p>
+<p>Decoding reverses the process. If a value was encoded twice you may need to decode it twice.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>What is the difference between the two modes?</summary><p>Component mode (encodeURIComponent) encodes almost everything, including slashes and question marks. Full URL mode (encodeURI) keeps characters that give a URL its structure.</p></details>
+<details><summary>Why is a space sometimes a plus sign?</summary><p>HTML form submissions encode spaces as + in query strings. This tool uses %20, which is valid everywhere.</p></details>
+<details><summary>Why does decoding fail?</summary><p>A percent sign must be followed by two hex digits. A stray % in the input causes an error.</p></details>
+<h2>Related tools</h2>
+<p class="related"><a href="/base64-encode-decode/">Base64 Encoder and Decoder</a> <a href="/hash-generator/">SHA Hash Generator</a> <a href="/json-formatter/">JSON Formatter and Validator</a> <a href="/jwt-decoder/">JWT Decoder</a> <a href="/regex-tester/">Regex Tester</a></p>
+</section>
+<script>
+
+var i=$('#in'),o=$('#out'),m=$('#msg'),mode=$('#mode');
+$('#enc').onclick=function(){
+  o.value=mode.value==='c'?encodeURIComponent(i.value):encodeURI(i.value);
+  setMsg(m,'Encoded',true);
+};
+$('#dec').onclick=function(){
+  try{
+    o.value=mode.value==='c'?decodeURIComponent(i.value):decodeURI(i.value);
+    setMsg(m,'Decoded',true);
+  }catch(e){o.value='';setMsg(m,'Could not decode: the text has an invalid percent sequence.',false);}
+};
+
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/contact/">Contact</a>
+<div>&copy; 2026 Toolkiln. All tools run in your browser. Nothing you enter is uploaded.</div>
+</div></footer>
+</body>
+</html>
