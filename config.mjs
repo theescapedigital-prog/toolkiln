@@ -5,6 +5,6 @@ export default {
   basePath: '',
   contactEmail: 'theescapedigital@gmail.com',
   ownerName: 'THE ESCAPE DIGITAL',
-  googleSiteVerification: '',
+  googleSiteVerification: 'NUXQFKJpbxClna0aFtaGVt-Wi8c9bOFpPMkw75VbbJ0',
   adsenseClient: '',
 };
