@@ -161,6 +161,62 @@ check('words', (await p.textContent('#w')) === '9', await p.textContent('#w'));
 check('sentences', (await p.textContent('#s')) === '3', await p.textContent('#s'));
 check('paragraphs', (await p.textContent('#p')) === '2');
 
+// new tools
+p = await page('html-entity-encoder');
+await p.click('#enc');
+check('entity encode', (await p.inputValue('#out')) === '&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s &quot;show&quot;&lt;/a&gt;', await p.inputValue('#out'));
+await p.fill('#in', '&lt;b&gt; &amp; &copy; &#233;');
+await p.click('#dec');
+check('entity decode', (await p.inputValue('#out')) === '<b> & © é', await p.inputValue('#out'));
+await p.fill('#in', 'café 😀'); await p.check('#na'); await p.click('#enc');
+check('entity non-ascii', (await p.inputValue('#out')) === 'caf&#233; &#128512;', await p.inputValue('#out'));
+
+p = await page('color-converter');
+check('color default', (await p.textContent('#c2')) === 'rgb(15, 107, 91)', await p.textContent('#c2'));
+await p.fill('#in', '#fff');
+check('color short hex', (await p.textContent('#c1')) === '#ffffff' && (await p.textContent('#c3')) === 'hsl(0, 0%, 100%)');
+await p.fill('#in', 'rgb(255, 0, 0)');
+check('color rgb in', (await p.textContent('#c1')) === '#ff0000' && (await p.textContent('#c3')) === 'hsl(0, 100%, 50%)', await p.textContent('#c3'));
+await p.fill('#in', 'hsl(120, 100%, 25%)');
+check('color hsl in', (await p.textContent('#c1')) === '#008000', await p.textContent('#c1'));
+await p.fill('#in', 'nonsense');
+check('color invalid', (await p.textContent('#msg')).startsWith('Use a value'));
+
+p = await page('json-to-csv');
+const csv = await p.inputValue('#out');
+check('csv output', csv === 'name,city,note\nAsha,Kochi,"likes, commas"\nRavi,Pune,', JSON.stringify(csv));
+await p.fill('#in', '{"a":1}'); await p.click('#go');
+check('csv single object', (await p.inputValue('#out')) === 'a\n1');
+await p.fill('#in', '[1,2]'); await p.click('#go');
+check('csv invalid shape', (await p.textContent('#msg')).startsWith('Provide an array'));
+await p.fill('#in', '[{"q":"say \\"hi\\""}]'); await p.click('#go');
+check('csv quote escaping', (await p.inputValue('#out')) === 'q\n"say ""hi"""', await p.inputValue('#out'));
+
+p = await page('remove-duplicate-lines');
+check('dedupe default', (await p.inputValue('#out')) === 'apple\nbanana\nApple\ncherry', JSON.stringify(await p.inputValue('#out')));
+await p.check('#ic'); await p.check('#so'); await p.click('#go');
+check('dedupe ignore case sorted', (await p.inputValue('#out')) === 'apple\nbanana\ncherry', JSON.stringify(await p.inputValue('#out')));
+
+p = await page('lorem-ipsum-generator');
+let lo = await p.inputValue('#out');
+check('lorem starts', lo.startsWith('Lorem ipsum dolor sit amet, consectetur adipiscing elit.') && lo.split('\n\n').length === 3, lo.slice(0, 80));
+await p.selectOption('#u', 'w'); await p.fill('#n', '5'); await p.click('#go');
+check('lorem 5 words', (await p.inputValue('#out')).replace('.', '').split(' ').length === 5, await p.inputValue('#out'));
+await p.selectOption('#u', 's'); await p.fill('#n', '4'); await p.click('#go');
+check('lorem sentences', ((await p.inputValue('#out')).match(/\./g) || []).length === 4, await p.inputValue('#out'));
+
+p = await page('css-minifier');
+check('css minify', (await p.inputValue('#out')) === 'body{margin:0;color:#1c1b19}.card{padding:16px 24px;border:1px solid #e3e0d8}', await p.inputValue('#out'));
+await p.fill('#in', 'a::after{content:"a  :  b; {x}";color:red;}'); await p.click('#go');
+check('css keeps strings', (await p.inputValue('#out')) === 'a::after{content:"a  :  b; {x}";color:red}', await p.inputValue('#out'));
+
+// jwt bearer prefix and extras
+p = await page('jwt-decoder');
+await p.fill('#in', 'Bearer ' + jwt);
+check('jwt bearer prefix', (await p.textContent('#pay')).includes('John Doe'));
+p = await page('json-formatter');
+check('extras sections', (await p.locator('h2', { hasText: 'How to use it' }).count()) === 1 && (await p.locator('h2', { hasText: 'Common mistakes' }).count()) === 1);
+
 // site-level checks
 for (const path of ['/', '/about/', '/privacy/', '/contact/', '/sitemap.xml', '/robots.txt', '/style.css', '/common.js']) {
   const r = await ctx.request.get(base + path);

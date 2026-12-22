@@ -21,7 +21,7 @@ function dec(part){
 }
 function go(){
   h.textContent='';p.textContent='';t.textContent='';t.className='msg';
-  var v=i.value.trim();
+  var v=i.value.trim().replace(/^Bearer\s+/i,'');
   if(!v){m.textContent='';return;}
   var parts=v.split('.');
   if(parts.length<2||parts.length>3){setMsg(m,'A JWT has three parts separated by dots.',false);return;}

@@ -3,6 +3,7 @@ import { readdir, mkdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import cfg from './config.mjs';
+import extras from './src/extras.mjs';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const dist = path.join(root, 'dist');
@@ -17,6 +18,16 @@ for (const f of (await readdir(path.join(root, 'src/tools'))).sort()) {
   tools.push(mod.default);
 }
 const categories = ['Developer', 'Website and SEO', 'Text and security'];
+
+
+function renderExtra(x) {
+  if (!x) return '';
+  let h = '';
+  if (x.howto) h += `<h2>How to use it</h2>\n<ol>${x.howto.map((s) => `<li>${s}</li>`).join('')}</ol>`;
+  if (x.examples) h += `\n<h2>Examples</h2>\n${x.examples.map(([t, c]) => `<p><strong>${esc(t)}</strong></p><pre class="res">${esc(c)}</pre>`).join('\n')}`;
+  if (x.mistakes) h += `\n<h2>Common mistakes</h2>\n<ul>${x.mistakes.map((s) => `<li>${s}</li>`).join('')}</ul>`;
+  return h;
+}
 
 function adScript() {
   return cfg.adsenseClient
@@ -87,6 +98,7 @@ ${t.html}
 <section class="about">
 <h2>About this tool</h2>
 ${t.about.map((p) => `<p>${p}</p>`).join('\n')}
+${renderExtra(extras[t.slug])}
 <h2>Frequently asked questions</h2>
 ${t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('\n')}
 <h2>Related tools</h2>
