@@ -217,6 +217,48 @@ check('jwt bearer prefix', (await p.textContent('#pay')).includes('John Doe'));
 p = await page('json-formatter');
 check('extras sections', (await p.locator('h2', { hasText: 'How to use it' }).count()) === 1 && (await p.locator('h2', { hasText: 'Common mistakes' }).count()) === 1);
 
+// batch 3 tools
+p = await page('csv-to-json');
+check('csv2json default', JSON.parse(await p.inputValue('#out'))[0].note === 'likes, commas' && JSON.parse(await p.inputValue('#out')).length === 2, await p.inputValue('#out'));
+await p.fill('#in', 'a,b\n1,true\n007,x'); await p.check('#nm'); await p.click('#go');
+const cj = JSON.parse(await p.inputValue('#out'));
+check('csv2json numbers', cj[0].a === 1 && cj[0].b === true && cj[1].a === '007', JSON.stringify(cj));
+await p.fill('#in', 'a,b\n"open,1'); await p.click('#go');
+check('csv2json unclosed quote', (await p.textContent('#msg')).startsWith('A quoted value'));
+
+p = await page('json-string-escape');
+await p.click('#esc');
+check('json escape', (await p.inputValue('#out')) === 'She said \\"hello\\"\\nand left.\\tTab here \\\\ backslash', await p.inputValue('#out'));
+await p.fill('#in', 'a\\nb\\u00e9'); await p.click('#unesc');
+check('json unescape', (await p.inputValue('#out')) === 'a\nbé', JSON.stringify(await p.inputValue('#out')));
+await p.fill('#in', 'bad \\x escape'); await p.click('#unesc');
+check('json unescape invalid', (await p.textContent('#msg')).startsWith('Could not'));
+
+p = await page('url-parser');
+const pt = await p.textContent('#parts');
+check('url parts', pt.includes('shop.example.com') && pt.includes('8080') && pt.includes('/products/shoes') && pt.includes('#reviews'), pt);
+check('url params', (await p.textContent('#params')).includes('q = café au lait'), await p.textContent('#params'));
+await p.fill('#in', 'nope'); 
+check('url invalid', (await p.textContent('#msg')).startsWith('Enter a full URL'));
+
+p = await page('image-to-base64');
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+await p.setInputFiles('#f', { name: 'dot.png', mimeType: 'image/png', buffer: png });
+await p.waitForFunction(() => document.querySelector('#out').value.startsWith('data:image/png;base64,'));
+check('image data uri', (await p.inputValue('#out')).startsWith('data:image/png;base64,iVBOR'));
+check('image preview', (await p.locator('#prev img').count()) === 1);
+
+// guides
+for (const g of ['why-is-my-json-invalid', 'how-to-decode-a-jwt', 'what-is-base64', 'robots-txt-guide', 'utm-parameters-guide', 'unix-timestamps-explained']) {
+  const r = await ctx.request.get(`${base}/guides/${g}/`);
+  const body = await r.text();
+  check(`guide ${g}`, r.status() === 200 && body.includes('<h1>') && body.includes('Try the tools') && body.includes('"@type":"Article"'));
+}
+check('guides index', (await (await ctx.request.get(base + '/guides/')).text()).includes('why-is-my-json-invalid'));
+p = await page('json-formatter');
+check('tool links guide', (await p.locator('a[href="/guides/why-is-my-json-invalid/"]').count()) >= 1);
+check('sitemap has guides', (await (await ctx.request.get(base + '/sitemap.xml')).text()).includes('/guides/what-is-base64/'));
+
 // site-level checks
 for (const path of ['/', '/about/', '/privacy/', '/contact/', '/sitemap.xml', '/robots.txt', '/style.css', '/common.js']) {
   const r = await ctx.request.get(base + path);

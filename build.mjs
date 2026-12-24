@@ -17,6 +17,13 @@ for (const f of (await readdir(path.join(root, 'src/tools'))).sort()) {
   const mod = await import(pathToFileURL(path.join(root, 'src/tools', f)).href);
   tools.push(mod.default);
 }
+const guides = [];
+for (const f of (await readdir(path.join(root, 'src/guides'))).sort()) {
+  if (!f.endsWith('.mjs')) continue;
+  const mod = await import(pathToFileURL(path.join(root, 'src/guides', f)).href);
+  guides.push(mod.default);
+}
+const toolBySlug = Object.fromEntries(tools.map((t) => [t.slug, t]));
 const categories = ['Developer', 'Website and SEO', 'Text and security'];
 
 
@@ -61,7 +68,7 @@ ${adScript()}
 <body>
 <header class="site"><div class="wrap">
 <a class="brand" href="${B}/">${esc(cfg.siteName)}</a>
-<nav><a href="${B}/">All tools</a><a href="${B}/about/">About</a><a href="${B}/privacy/">Privacy</a></nav>
+<nav><a href="${B}/">All tools</a><a href="${B}/guides/">Guides</a><a href="${B}/about/">About</a><a href="${B}/privacy/">Privacy</a></nav>
 </div></header>
 <main><div class="wrap">
 ${body}
@@ -103,6 +110,7 @@ ${renderExtra(extras[t.slug])}
 ${t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('\n')}
 <h2>Related tools</h2>
 <p class="related">${related.concat(more).map((x) => `<a href="${B}/${x.slug}/">${esc(x.name)}</a>`).join(' ')}</p>
+${guides.filter((g) => g.tools.includes(t.slug)).length ? `<h2>Guides</h2>\n<p class="related">${guides.filter((g) => g.tools.includes(t.slug)).map((g) => `<a href="${B}/guides/${g.slug}/">${esc(g.h1)}</a>`).join(' ')}</p>` : ''}
 </section>
 <script>
 ${t.js}
@@ -121,11 +129,32 @@ ${t.js}
   await write(`${t.slug}/index.html`, layout({ title: t.title, description: t.description, canonicalPath: `/${t.slug}/`, body, jsonld }));
 }
 
+
+// Guide pages
+for (const g of guides) {
+  const body = `
+<p class="lead" style="margin-bottom:4px"><a href="${B}/guides/">Guides</a></p>
+<h1>${esc(g.h1)}</h1>
+<p class="lead">${esc(g.intro)}</p>
+<article class="about">
+${g.sections.map(([h, html]) => `<h2>${esc(h)}</h2>\n${html}`).join('\n')}
+<h2>Try the tools</h2>
+<p class="related">${g.tools.map((s) => toolBySlug[s]).filter(Boolean).map((x) => `<a href="${B}/${x.slug}/">${esc(x.name)}</a>`).join(' ')}</p>
+</article>`;
+  const jsonld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.description, url: `${cfg.siteUrl}/guides/${g.slug}/`, author: { '@type': 'Organization', name: cfg.siteName } }];
+  await write(`guides/${g.slug}/index.html`, layout({ title: g.title, description: g.description, canonicalPath: `/guides/${g.slug}/`, body, jsonld }));
+}
+await write('guides/index.html', layout({
+  title: `Guides | ${cfg.siteName}`, description: 'Short, practical guides for developers and website owners.', canonicalPath: '/guides/',
+  body: `<h1>Guides</h1><p class="lead">Short, practical explanations that go with the tools.</p><div class="grid">${guides.map((g) => `<a class="card" href="${B}/guides/${g.slug}/"><strong>${esc(g.h1)}</strong><span>${esc(g.description.split('.')[0])}.</span></a>`).join('')}</div>`,
+}));
+
 // Home
 const home = `
 <h1>${esc(cfg.siteName)}: free tools for developers and website owners</h1>
 <p class="lead">${esc(cfg.tagline)}. No sign-up, no uploads, no tracking of what you type.</p>
-${categories.map((c) => `<h2 class="cat">${esc(c)}</h2><div class="grid">${tools.filter((t) => t.category === c).map((t) => `<a class="card" href="${B}/${t.slug}/"><strong>${esc(t.name)}</strong><span>${esc(t.description.split('.')[0])}.</span></a>`).join('')}</div>`).join('\n')}`;
+${categories.map((c) => `<h2 class="cat">${esc(c)}</h2><div class="grid">${tools.filter((t) => t.category === c).map((t) => `<a class="card" href="${B}/${t.slug}/"><strong>${esc(t.name)}</strong><span>${esc(t.description.split('.')[0])}.</span></a>`).join('')}</div>`).join('\n')}
+<h2 class="cat">Guides</h2><div class="grid">${guides.map((g) => `<a class="card" href="${B}/guides/${g.slug}/"><strong>${esc(g.h1)}</strong><span>${esc(g.description.split('.')[0])}.</span></a>`).join('')}</div>`;
 await write('index.html', layout({
   title: `${cfg.siteName}: free online developer and website tools`, description: cfg.tagline + '. JSON formatter, Base64, JWT decoder, regex tester and more.',
   canonicalPath: '/', body: home,
@@ -169,9 +198,9 @@ await write('404.html', layout({
 }));
 
 // sitemap and robots
-const urls = ['/', ...tools.map((t) => `/${t.slug}/`), '/about/', '/privacy/', '/contact/'];
+const urls = ['/', '/guides/', ...guides.map((g) => `/guides/${g.slug}/`), ...tools.map((t) => `/${t.slug}/`), '/about/', '/privacy/', '/contact/'];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(cfg.siteUrl + u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${cfg.siteUrl}/sitemap.xml\n`);
 if (cfg.adsenseClient) await write('ads.txt', `google.com, ${cfg.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 
-console.log(`Built ${tools.length} tools -> dist/ (${urls.length + 1} pages)`);
+console.log(`Built ${tools.length} tools and ${guides.length} guides -> dist/ (${urls.length + 1} pages)`);

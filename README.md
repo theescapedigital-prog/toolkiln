@@ -1,6 +1,6 @@
 # Toolkiln (working name): free browser-only tools site
 
-22 small developer, website and text tools. Every tool runs in the visitor's browser, so there is no server, no database, no user data and no running cost. The site is plain static files.
+26 small developer, website and text tools plus 6 guides. Every tool runs in the visitor's browser, so there is no server, no database, no user data and no running cost. The site is plain static files.
 
 ## Before you publish (all free)
 
@@ -35,4 +35,4 @@ Public examples of similar sites show slow starts: one free-tools site earned ab
 
 ## Tests
 
-With the site served locally on port 8123 and Playwright installed: `PW_ROOT=$(npm root -g) node test.mjs`. 80 checks cover every tool, the shared pages and mobile layout.
+With the site served locally on port 8123 and Playwright installed: `PW_ROOT=$(npm root -g) node test.mjs`. 100 checks cover every tool and guide, the shared pages and mobile layout.
