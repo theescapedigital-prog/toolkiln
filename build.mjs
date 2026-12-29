@@ -333,4 +333,19 @@ await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${cfg.siteUrl}/si
 await write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n`);
 if (cfg.adsenseClient) await write('ads.txt', `google.com, ${cfg.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 
+// Self-check: the Google tag must appear exactly once on every HTML page (or on none when analytics is off).
+{
+  const htmlFiles = [];
+  const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) await walk(f); else if (f.endsWith('.html')) htmlFiles.push(f); } };
+  await walk(dist);
+  const wrong = [];
+  for (const f of htmlFiles) {
+    const n = ((await readFile(f, 'utf8')).match(/googletagmanager\.com\/gtag\/js/g) || []).length;
+    if (n !== (GA_ID ? 1 : 0)) wrong.push(`${path.relative(dist, f)} (${n})`);
+  }
+  if (wrong.length) throw new Error('Google tag check failed on: ' + wrong.join(', '));
+  // Small public file so you can confirm which build is live: open /build-info.txt on your site.
+  await write('build-info.txt', `${cfg.siteName} build\nbuilt: ${new Date().toISOString()}\npages: ${htmlFiles.length}\ntools: ${tools.length}\nguides: ${guides.length}\ngoogle-analytics: ${GA_ID ? GA_ID + ' (tag on ' + htmlFiles.length + ' pages)' : 'off'}\n`);
+  console.log(GA_ID ? `Google tag ${GA_ID} injected once on each of ${htmlFiles.length} pages` : 'Google tag: off');
+}
 console.log(`Built ${tools.length} tools and ${guides.length} guides -> dist/ (${urls.length + 1} pages)`);

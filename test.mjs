@@ -320,6 +320,12 @@ check("robots references sitemap", robotsTxt.includes('Sitemap:'));
   const scripts = await q.locator('script[src]').evaluateAll((e) => e.map((x) => x.src));
   check('only external script is gtag.js with the GA4 id', scripts.length === 1 && scripts[0] === 'https://www.googletagmanager.com/gtag/js?id=G-7X3P8X6F1J', scripts.join(','));
 }
+// build-info.txt shows which build is live
+{
+  const bi = await ctx.request.get(base + '/build-info.txt');
+  const bt = await bi.text();
+  check('build-info.txt reports tag on all pages', bi.status() === 200 && bt.includes('google-analytics: G-7X3P8X6F1J (tag on 39 pages)'), bt);
+}
 // Google tag on every page
 {
   let miss = [];

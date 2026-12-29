@@ -36,7 +36,7 @@ Public examples of similar sites show slow starts: one free-tools site earned ab
 ## Tests and audit
 
 - Static audit: `node build.mjs && node audit.mjs`. Checks titles and descriptions (unique, sensible length), canonical tags, one h1 per page, JSON-LD validity, labels on form controls, internal link integrity, sitemap vs pages, robots.txt and unsafe script patterns. It exits with an error if anything is wrong.
-- Browser tests: serve `dist/` on port 8123 (`cd dist && python3 -m http.server 8123`) with Playwright installed, then `PW_ROOT=$(npm root -g) node test.mjs`. 123 checks cover every tool and guide, the shared pages, SEO structure of all pages, mobile layout at 360px, form labels, keyboard skip link and that no tool input ever leaves your browser, and the Google tag is on every page.
+- Browser tests: serve `dist/` on port 8123 (`cd dist && python3 -m http.server 8123`) with Playwright installed, then `PW_ROOT=$(npm root -g) node test.mjs`. 124 checks cover every tool and guide, the shared pages, SEO structure of all pages, mobile layout at 360px, form labels, keyboard skip link and that no tool input ever leaves your browser, and the Google tag is on every page.
 
 ## Changelog (SEO, quality and trust audit)
 
@@ -54,6 +54,8 @@ Public examples of similar sites show slow starts: one free-tools site earned ab
 - Only page views are measured. Google signals and ad personalisation are switched off. Tool input is never sent anywhere (a test checks this).
 - The Privacy page describes Google Analytics, its cookies and the opt-out add-on, and the footer and home page text say so too. No Google Tag Manager is used.
 - Check it works: after deploying, open your site in a normal browser window (not one with an ad blocker), then in Analytics open Reports, Realtime. Your visit should show within about a minute. Ad blockers and privacy browsers will hide some visitors, which is normal.
+- Which build is live? Open `https://YOUR-SITE/build-info.txt`. It shows the build time and a line `google-analytics: G-7X3P8X6F1J (tag on 39 pages)`. If that file gives "not found", Cloudflare is still serving an older build: check that `build.mjs` in your GitHub repo contains the word `analytics.mjs`, and that Cloudflare, Deployments shows your latest commit.
+- The build now stops with an error if any page lacks the tag or has it twice.
 - Search Console (Performance: queries, pages, clicks, position; Pages: indexing; Sitemaps) remains the best view of search traffic.
 - If you have visitors from the EU, UK or similar regions, the law there generally expects consent before analytics cookies. This site does not yet show a consent banner. Tell Claude if you want one added.
 
