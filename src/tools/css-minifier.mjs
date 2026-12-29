@@ -27,7 +27,7 @@ function minify(css){
   css=css.replace(/\/\*[\s\S]*?\*\//g,'')
     .replace(/\s+/g,' ')
     .replace(/\s*([{};,>])\s*/g,'$1')
-    .replace(/\s*:\s*/g,':')
+    .replace(/:\s+/g,':')
     .replace(/;}/g,'}')
     .trim();
   css=css.replace(/___S(\d+)___/g,function(m,n){return strings[+n]});

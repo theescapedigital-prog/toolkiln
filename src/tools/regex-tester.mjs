@@ -42,7 +42,7 @@ function go(){
     'Patterns from other languages may behave differently. Lookbehind, named groups and Unicode property escapes are supported in current browsers but not in very old ones.',
   ],
   faq: [
-    ['Why does my pattern work in Python but not here?', 'Regex flavours differ. JavaScript does not support some constructs such as possessive quantifiers or inline flags like (?i).'],
+    ['Why does my pattern work in Python but not here?', 'Regex flavours differ. JavaScript has no possessive quantifiers or atomic groups, and it does not accept Python-style inline flags such as (?i). Use the Flags box for options like ignore case.'],
     ['Can a pattern freeze the page?', 'Patterns with nested repetition can take exponential time on some inputs. If the page hangs, close the tab and simplify the pattern.'],
     ['Is my text uploaded?', 'No. Matching runs in your browser.'],
   ],

@@ -1,10 +1,10 @@
 export default {
   slug: 'word-counter', name: 'Word and Character Counter', category: 'Text and security',
   h1: 'Word and character counter',
-  title: 'Word Counter: Count Words, Characters, Sentences and Reading Time',
+  title: 'Word Counter: Words, Characters, Sentences, Reading Time',
   description: 'Count words, characters, sentences, paragraphs and estimated reading time as you type. Free, private and runs in your browser.',
   intro: 'Type or paste text to see live counts for words, characters, sentences and reading time.',
-  html: `<textarea id="in" spellcheck="true" style="min-height:220px" placeholder="Start typing or paste your text here"></textarea>
+  html: `<textarea id="in" aria-label="Text to count" spellcheck="true" style="min-height:220px" placeholder="Start typing or paste your text here"></textarea>
 <div class="stat" style="margin-top:12px">
 <div><b id="w">0</b>Words</div><div><b id="c">0</b>Characters</div><div><b id="cn">0</b>Without spaces</div>
 <div><b id="s">0</b>Sentences</div><div><b id="p">0</b>Paragraphs</div><div><b id="r">0</b>Min to read</div>

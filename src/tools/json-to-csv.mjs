@@ -11,6 +11,7 @@ export default {
 <div class="row"><button id="go">Convert</button>
 <label for="sep" style="margin:0 0 0 8px">Separator</label>
 <select id="sep"><option value=",">Comma</option><option value=";">Semicolon</option><option value="&#9;">Tab</option></select>
+<label style="margin:0"><input type="checkbox" id="fp">Protect against spreadsheet formulas</label>
 <button class="ghost" data-copy="#out">Copy CSV</button></div>
 <div id="msg" class="msg" role="status"></div>`,
   js: String.raw`
@@ -19,6 +20,7 @@ function cell(v,sep){
   if(v===null||v===undefined)return '';
   if(typeof v==='object')v=JSON.stringify(v);
   v=String(v);
+  if($('#fp').checked&&/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;
   return (v.indexOf(sep)>=0||/["\n\r]/.test(v))?'"'+v.replace(/"/g,'""')+'"':v;
 }
 function run(){
@@ -35,7 +37,7 @@ function run(){
   o.value=lines.join('\n');
   setMsg(m,data.length+' rows, '+keys.length+' columns',true);
 }
-$('#go').onclick=run;run();
+$('#go').onclick=run;$('#fp').addEventListener('change',run);run();
 `,
   about: [
     'APIs return JSON, but spreadsheets and many reporting tools expect CSV. This converter takes an array of objects and writes one row per object, with one column for every key found anywhere in the array.',
@@ -45,6 +47,7 @@ $('#go').onclick=run;run();
   faq: [
     ['What shape of JSON works?', 'An array of flat objects, like [{"a":1},{"a":2}]. A single object is treated as one row.'],
     ['What happens to nested data?', 'Nested objects and lists are written as JSON text in a single cell.'],
+    ['Is it safe to open the CSV in a spreadsheet?', 'A value that starts with =, +, - or @ can be run as a formula by Excel or Google Sheets. If the data comes from people you do not trust, tick "Protect against spreadsheet formulas", which puts an apostrophe in front of such text values.'],
     ['Why do accented characters look wrong in Excel?', 'Save the file as UTF-8, or import it with the UTF-8 option, because Excel may guess the wrong encoding.'],
   ],
 };

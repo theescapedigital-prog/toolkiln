@@ -29,6 +29,7 @@ $('#enc').onclick=function(){
   o.value=s;
 };
 $('#dec').onclick=function(){
+  // A textarea parses its content as plain text (RCDATA), so tags are kept as text and nothing runs. RCDATA-safe.
   var t=document.createElement('textarea');
   t.innerHTML=i.value;
   o.value=t.value;

@@ -11,9 +11,11 @@ export default {
 var i=$('#in'),res=$('#res');
 var algs=['SHA-1','SHA-256','SHA-384','SHA-512'];
 algs.forEach(function(a,k){
-  var d=document.createElement('div');
-  d.innerHTML='<label>'+a+'</label><div class="row" style="margin-top:0"><pre class="res" id="h'+k+'" style="flex:1;margin:0"></pre><button class="ghost" data-copy="#h'+k+'">Copy</button></div>';
-  res.appendChild(d);
+  var d=document.createElement('div'),l=document.createElement('label'),r=document.createElement('div'),p=document.createElement('pre'),b=document.createElement('button');
+  l.textContent=a;r.className='row';r.style.marginTop='0';
+  p.className='res';p.id='h'+k;p.style.flex='1';p.style.margin='0';
+  b.className='ghost';b.setAttribute('data-copy','#h'+k);b.textContent='Copy';b.setAttribute('aria-label','Copy '+a+' hash');
+  r.appendChild(p);r.appendChild(b);d.appendChild(l);d.appendChild(r);res.appendChild(d);
 });
 async function hash(a,t){
   var b=await crypto.subtle.digest(a,new TextEncoder().encode(t));

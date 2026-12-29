@@ -1,7 +1,8 @@
 export default {
+  published: '2026-12-25', updated: '2026-12-29',
   slug: 'robots-txt-guide', h1: 'How to write a robots.txt file (and mistakes to avoid)',
   title: 'How to Write a robots.txt File: Rules, Examples and Mistakes',
-  description: 'A practical guide to robots.txt: where it goes, how Allow and Disallow work, how to add a sitemap, and the mistakes that can hide your whole site from search engines.',
+  description: 'A practical guide to robots.txt: where it goes, how Allow and Disallow work, how to add a sitemap, and mistakes that can hide your whole site.',
   intro: 'A robots.txt file tells crawlers which parts of your site they may visit. It is short, but a single wrong line can block your whole site.',
   tools: ['robots-txt-generator', 'meta-tag-generator', 'slug-generator'],
   sections: [

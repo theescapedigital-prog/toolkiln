@@ -45,7 +45,7 @@ function conv(v,on){
   return v;
 }
 function run(){
-  var r=parse($('#in').value.trim(),$('#sep').value),m=$('#msg'),o=$('#out');
+  var r=parse($('#in').value.replace(/^\uFEFF/,'').trim(),$('#sep').value),m=$('#msg'),o=$('#out');
   if(r.open){o.value='';setMsg(m,'A quoted value is not closed. Check for a missing quote.',false);return;}
   var rows=r.rows.filter(function(x){return !(x.length===1&&x[0]==='')});
   if(!rows.length){o.value='';setMsg(m,'Paste some CSV first.',false);return;}

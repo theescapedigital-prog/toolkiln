@@ -33,6 +33,32 @@ Public examples of similar sites show slow starts: one free-tools site earned ab
 - Aggregate turnover is counted across all your businesses under one PAN (Boopella, any Etsy income, this site).
 - No tool here collects personal data, so privacy law duties are light. The privacy page already describes advertising cookies once AdSense is enabled; if you serve visitors in the EU or UK, add a consent banner (Google's free consent tool is one option).
 
-## Tests
+## Tests and audit
 
-With the site served locally on port 8123 and Playwright installed: `PW_ROOT=$(npm root -g) node test.mjs`. 100 checks cover every tool and guide, the shared pages and mobile layout.
+- Static audit: `node build.mjs && node audit.mjs`. Checks titles and descriptions (unique, sensible length), canonical tags, one h1 per page, JSON-LD validity, labels on form controls, internal link integrity, sitemap vs pages, robots.txt and unsafe script patterns. It exits with an error if anything is wrong.
+- Browser tests: serve `dist/` on port 8123 (`cd dist && python3 -m http.server 8123`) with Playwright installed, then `PW_ROOT=$(npm root -g) node test.mjs`. 123 checks cover every tool and guide, the shared pages, SEO structure of all pages, mobile layout at 360px, form labels, keyboard skip link and that no tool input ever leaves your browser, and the Google tag is on every page.
+
+## Changelog (SEO, quality and trust audit)
+
+- SEO: unique titles and descriptions, correct canonicals (none on the noindex 404), BreadcrumbList data and visible breadcrumbs on all inner pages, Article data on guides, "Related guides" and a footer with popular tools. Removed FAQPage and WebApplication markup that Google does not need for these pages. Sitemap now includes /terms/.
+- Content: How-to, examples and common mistakes now exist for all 26 tools. Corrected inaccurate statements (regex flags, UTM wording). Guides show published and last-reviewed dates.
+- UX and accessibility: skip link, labelled controls, button names, mobile fixes, reduced-motion support. An axe-core scan of all pages found no violations (it was run outside the project, and nothing was added to it).
+- Trust: rewritten About, Contact and Privacy pages, new Terms page, no invented credentials, reviews or traffic claims. Ad text appears only once `adsenseClient` is set in config.mjs.
+- Safety and privacy: two tools no longer use innerHTML. JSON to CSV can protect against spreadsheet formula injection. CSV to JSON strips a BOM, JWT decoder accepts "Bearer ", CSS minifier keeps `a :hover`.
+- Performance: CSS and shared JS are inlined in each page (no render-blocking requests), inline favicon, a 1200x630 social preview image (og.png).
+- `_headers`: adds nosniff, referrer and permissions headers on Cloudflare. It deliberately sets no Content-Security-Policy so AdSense can be added later. If a deploy ever complains about it, delete the file `_headers` generation in build.mjs, which is safe.
+
+## Google Analytics 4
+
+- The Google tag (gtag.js) for measurement ID G-7X3P8X6F1J is added to every page by build.mjs. The ID lives in `src/analytics.mjs`, not in config.mjs. Set it to '' to build without analytics.
+- Only page views are measured. Google signals and ad personalisation are switched off. Tool input is never sent anywhere (a test checks this).
+- The Privacy page describes Google Analytics, its cookies and the opt-out add-on, and the footer and home page text say so too. No Google Tag Manager is used.
+- Check it works: after deploying, open your site in a normal browser window (not one with an ad blocker), then in Analytics open Reports, Realtime. Your visit should show within about a minute. Ad blockers and privacy browsers will hide some visitors, which is normal.
+- Search Console (Performance: queries, pages, clicks, position; Pages: indexing; Sitemaps) remains the best view of search traffic.
+- If you have visitors from the EU, UK or similar regions, the law there generally expects consent before analytics cookies. This site does not yet show a consent banner. Tell Claude if you want one added.
+
+## Seeing your traffic (free, no tracking added)
+
+- Google Search Console, Performance: shows queries, pages, clicks, impressions and average position. Check weekly. Pages, Indexing: shows which pages Google has indexed. Sitemaps: confirm the sitemap reads as Success. URL Inspection: paste a new page URL and click Request indexing.
+- Cloudflare dashboard, your Worker, Metrics: request counts and errors, with no code on the site.
+- Optional later: Cloudflare Web Analytics is free and privacy-friendly, but needs a snippet in the pages. If you add it, update the Privacy page too.

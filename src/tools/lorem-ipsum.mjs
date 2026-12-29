@@ -10,7 +10,7 @@ export default {
 <label style="margin:0"><input type="checkbox" id="st" checked>Start with "Lorem ipsum dolor sit amet"</label>
 <button id="go">Generate</button><button class="ghost" data-copy="#out">Copy</button>
 </div>
-<textarea id="out" readonly spellcheck="false" style="min-height:260px"></textarea>`,
+<textarea id="out" aria-label="Generated placeholder text" readonly spellcheck="false" style="min-height:260px"></textarea>`,
   js: String.raw`
 var W='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt mollit anim id est laborum'.split(' ');
 function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}

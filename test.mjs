@@ -4,13 +4,15 @@ const { chromium } = createRequire(process.env.PW_ROOT + '/')('playwright');
 const base = 'http://localhost:8123';
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
+// Keep tests offline and deterministic: Google's servers are never contacted, so no test traffic reaches your analytics.
+await ctx.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
 const results = [];
 const errors = [];
 
 async function page(slug) {
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(`${slug}: ${e.message}`));
-  p.on('console', (m) => { if (m.type() === 'error') errors.push(`${slug}: console ${m.text()}`); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/googletagmanager|google-analytics/.test(m.location().url || '')) errors.push(`${slug}: console ${m.text()}`); });
   await p.goto(`${base}/${slug}/`);
   return p;
 }
@@ -260,18 +262,118 @@ check('tool links guide', (await p.locator('a[href="/guides/why-is-my-json-inval
 check('sitemap has guides', (await (await ctx.request.get(base + '/sitemap.xml')).text()).includes('/guides/what-is-base64/'));
 
 // site-level checks
-for (const path of ['/', '/about/', '/privacy/', '/contact/', '/sitemap.xml', '/robots.txt', '/style.css', '/common.js']) {
+for (const path of ['/', '/about/', '/privacy/', '/contact/', '/sitemap.xml', '/robots.txt', '/style.css', '/common.js', '/terms/']) {
   const r = await ctx.request.get(base + path);
   check(`GET ${path}`, r.status() === 200);
 }
 p = await ctx.newPage();
 await p.goto(base + '/json-formatter/');
 check('copy button exists', (await p.locator('[data-copy]').count()) > 0);
-check('jsonld present', (await p.locator('script[type="application/ld+json"]').count()) === 2);
+const ld = await p.locator('script[type="application/ld+json"]').allTextContents();
+check('tool page has only BreadcrumbList JSON-LD', ld.length === 1 && JSON.parse(ld[0])['@type'] === 'BreadcrumbList', String(ld.length));
+check('no FAQPage/WebApplication schema', !ld.join('').includes('FAQPage') && !ld.join('').includes('WebApplication'));
 check('canonical present', (await p.locator('link[rel=canonical]').count()) === 1);
 await p.setViewportSize({ width: 375, height: 700 });
 const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 check('no horizontal scroll at 375px', !overflow);
+
+// ---- audit additions ----
+// every page: unique titles, one canonical (except noindex 404), skip link, main, breadcrumbs on content pages
+const sm = await (await ctx.request.get(base + '/sitemap.xml')).text();
+const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+check('sitemap lists >= 38 urls', urls.length >= 38, String(urls.length));
+const titles = new Set(); let dupTitle = false, bad = [];
+for (const u of urls) {
+  const html = await (await ctx.request.get(base + u)).text();
+  const t = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
+  if (titles.has(t)) dupTitle = true; titles.add(t);
+  if (!/<link rel="canonical"/.test(html)) bad.push('canonical ' + u);
+  if (!html.includes('class="skip"') || !html.includes('<main id="main"')) bad.push('skip/main ' + u);
+  if (u !== '/' && !html.includes('BreadcrumbList')) bad.push('breadcrumb ' + u);
+  if ((html.match(/<h1[ >]/g) || []).length !== 1) bad.push('h1 ' + u);
+}
+check('titles unique', !dupTitle);
+check('all sitemap pages have canonical, skip link, main, breadcrumbs, one h1', bad.length === 0, bad.join('; '));
+const nf = await ctx.request.get(base + '/404.html');
+const nfb = await nf.text();
+check('404 is noindex without canonical', nfb.includes('noindex') && !nfb.includes('rel="canonical"'));
+check('terms page', (await ctx.request.get(base + '/terms/')).status() === 200);
+check('og.png served', (await ctx.request.get(base + '/og.png')).status() === 200);
+const hd = await ctx.request.get(base + '/_headers');
+check('_headers has nosniff, no tracking', hd.status() === 200 && (await hd.text()).includes('nosniff'));
+const robotsTxt = await (await ctx.request.get(base + "/robots.txt")).text();
+check("robots references sitemap", robotsTxt.includes('Sitemap:'));
+
+// privacy: the only third-party requests are Google Analytics page-view measurements; tool input never leaves the page
+{
+  const q = await ctx.newPage(); const ext = []; const bodies = [];
+  await q.route(/^https?:\/\/(?!localhost)/, (r) => { ext.push(r.request().url()); bodies.push(r.request().url() + (r.request().postData() || '')); r.abort(); });
+  await q.goto(base + '/json-formatter/');
+  const SECRET = 'TOPSECRETVALUE12345';
+  await q.fill('#in', `{"k":"${SECRET}"}`); await q.click('#fmt');
+  for (const s of ['hash-generator', 'color-converter']) await q.goto(`${base}/${s}/`);
+  await q.goto(base + '/base64-encode-decode/'); await q.fill('#in', SECRET); await q.click('#enc');
+  await q.waitForTimeout(300);
+  const badHost = ext.filter((u) => !/^https:\/\/www\.(googletagmanager|google-analytics)\.com\//.test(u));
+  check('only Google tag host is contacted by pages', badHost.length === 0, badHost.join(', '));
+  check('tool input never appears in any outgoing request', !bodies.some((x) => x.includes(SECRET)));
+  const scripts = await q.locator('script[src]').evaluateAll((e) => e.map((x) => x.src));
+  check('only external script is gtag.js with the GA4 id', scripts.length === 1 && scripts[0] === 'https://www.googletagmanager.com/gtag/js?id=G-7X3P8X6F1J', scripts.join(','));
+}
+// Google tag on every page
+{
+  let miss = [];
+  for (const u of urls.concat(['/404.html'])) {
+    const html = await (await ctx.request.get(base + u)).text();
+    const n = (html.match(/googletagmanager\.com\/gtag\/js\?id=G-7X3P8X6F1J/g) || []).length;
+    const cfgOk = html.includes("gtag('config','G-7X3P8X6F1J'") && html.includes('allow_google_signals:false');
+    if (n !== 1 || !cfgOk || /gtm\.js|GTM-|ns\.html/.test(html)) miss.push(u);
+  }
+  check('Google tag present exactly once on every page, no Tag Manager', miss.length === 0, miss.join(', '));
+  const pv = await (await ctx.request.get(base + '/privacy/')).text();
+  check('privacy discloses Google Analytics, cookies and opt-out', pv.includes('Google Analytics 4') && pv.includes('_ga') && pv.includes('gaoptout'));
+  const q2 = await ctx.newPage(); await q2.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  await q2.goto(base + '/json-formatter/');
+  check('gtag initialises dataLayer (page still works with tag blocked)', await q2.evaluate(() => Array.isArray(window.dataLayer) && window.dataLayer.length >= 2));
+}
+// mobile overflow on all pages
+{
+  const m = await ctx.newPage(); await m.setViewportSize({ width: 360, height: 700 }); const wide = [];
+  for (const u of urls) { await m.goto(base + u); if (await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) wide.push(u); }
+  check('no horizontal scroll at 360px on any page', wide.length === 0, wide.join(', '));
+}
+// every form control labelled, on all tool pages
+{
+  const a = await ctx.newPage(); const un = [];
+  for (const u of urls.filter((x) => !x.startsWith('/guides') && x.split('/').filter(Boolean).length === 1 && !['about','contact','privacy','terms'].some((n) => x.includes(n)))) {
+    await a.goto(base + u);
+    const r = await a.evaluate(() => [...document.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea')].filter((e) => !(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.id && document.querySelector(`label[for="${e.id}"]`)) || e.closest('label'))).map((e) => e.id || e.tagName));
+    if (r.length) un.push(u + ':' + r.join(','));
+  }
+  check('all form controls labelled', un.length === 0, un.join('; '));
+}
+// keyboard: first Tab goes to skip link
+{
+  const k = await ctx.newPage(); await k.goto(base + '/json-formatter/'); await k.keyboard.press('Tab');
+  check('first Tab focuses skip link', await k.evaluate(() => document.activeElement && document.activeElement.className === 'skip'));
+}
+// regressions of fixed behaviours
+p = await page('css-minifier');
+await p.fill('#in', 'a :hover { color: red ; }');
+await p.click('#go').catch(() => {});
+{ const o = await p.inputValue('#out'); check('css minify keeps descendant space in "a :hover"', o.includes('a :hover') && o.includes('color:red'), o); }
+p = await page('json-to-csv');
+await p.fill('#in', '[{"n":"=1+1","m":5}]');
+await p.check('#fp');
+await p.click('#go').catch(() => {});
+{ const o = await p.inputValue('#out'); check('csv formula protection prefixes quote, keeps numbers', o.includes("'=1+1") && o.includes(',5'), o); }
+p = await page('csv-to-json');
+await p.fill('#in', '\uFEFFa,b\n1,2');
+await p.click('#go').catch(() => {});
+{ const o = await p.inputValue('#out'); check('csv BOM stripped from first header', o.includes('"a"') && !o.includes('\uFEFF'), o); }
+p = await page('jwt-decoder');
+await p.fill('#in', 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig');
+{ await p.waitForTimeout(200); const t = await p.textContent('body'); check('jwt strips Bearer prefix', t.includes('HS256') || t.includes('"sub"'), ''); }
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

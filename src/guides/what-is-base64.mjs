@@ -1,4 +1,5 @@
 export default {
+  published: '2026-12-25', updated: '2026-12-29',
   slug: 'what-is-base64', h1: 'What is Base64 and when should you use it?',
   title: 'What Is Base64? How It Works and When to Use It',
   description: 'A plain explanation of Base64 encoding: what it does, why it makes data about a third larger, where it is used, and why it is not encryption.',

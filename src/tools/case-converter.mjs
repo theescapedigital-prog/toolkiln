@@ -1,7 +1,7 @@
 export default {
   slug: 'case-converter', name: 'Case Converter', category: 'Text and security',
   h1: 'Text case converter',
-  title: 'Case Converter: UPPER, lower, Title, camelCase, snake_case, kebab-case',
+  title: 'Case Converter: camelCase, snake_case, Title Case, UPPER',
   description: 'Convert text between uppercase, lowercase, title case, sentence case, camelCase, PascalCase, snake_case and kebab-case. Free and runs in your browser.',
   intro: 'Paste text and convert it to the case you need with one click.',
   html: `<label for="in">Your text</label>

@@ -1,4 +1,5 @@
 export default {
+  published: '2026-12-25', updated: '2026-12-29',
   slug: 'unix-timestamps-explained', h1: 'Unix timestamps explained: seconds, milliseconds and time zones',
   title: 'Unix Timestamps Explained: Epoch Time, Seconds vs Milliseconds',
   description: 'What a Unix timestamp is, how to tell seconds from milliseconds, how time zones fit in, and the bugs people hit when converting between dates and epoch time.',

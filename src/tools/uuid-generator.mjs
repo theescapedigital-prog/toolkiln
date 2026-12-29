@@ -10,7 +10,7 @@ export default {
 <label style="margin:0"><input type="checkbox" id="nh">No hyphens</label>
 <button id="gen">Generate</button><button class="ghost" data-copy="#out">Copy all</button>
 </div>
-<textarea id="out" readonly spellcheck="false" style="min-height:160px"></textarea>`,
+<textarea id="out" aria-label="Generated UUIDs" readonly spellcheck="false" style="min-height:160px"></textarea>`,
   js: String.raw`
 var o=$('#out');
 function uuid(){

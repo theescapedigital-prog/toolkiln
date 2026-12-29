@@ -39,7 +39,7 @@ $$('input').forEach(function(e){e.addEventListener('input',go)});go();
   about: [
     'UTM parameters are tags added to the end of a link so analytics tools such as Google Analytics can report where traffic came from. A link like <code>?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=spring_sale</code> lets you compare campaigns instead of seeing a single "direct" bucket.',
     'Source says who sent the traffic (newsletter, instagram), medium says the channel type (email, social, cpc), and campaign names the promotion. Term and content are optional and help with paid keywords and A/B testing links.',
-    'Use consistent lowercase names, because analytics treats Email and email as different values. Do not put UTM tags on links inside your own website, because they start a new session and distort reports.',
+    'Use consistent lowercase names, because analytics treats Email and email as different values. Do not put UTM tags on links inside your own website, because they can start a new session and replace the real source of the visit, which distorts reports.',
   ],
   faq: [
     ['Which fields are required?', 'Google Analytics expects source, medium and campaign. Term and content are optional.'],

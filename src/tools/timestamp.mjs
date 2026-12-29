@@ -6,10 +6,10 @@ export default {
   intro: 'Convert between Unix epoch time and human-readable dates. Seconds and milliseconds are detected automatically.',
   html: `<div class="row"><strong>Current Unix time:</strong> <code id="now"></code> <button class="ghost" id="usenow">Use now</button></div>
 <h2 style="margin-top:12px">Timestamp to date</h2>
-<div class="row"><input type="text" id="ts" placeholder="1700000000" style="max-width:260px"><button id="t2d">Convert</button></div>
+<div class="row"><input type="text" id="ts" aria-label="Unix timestamp" placeholder="1700000000" style="max-width:260px"><button id="t2d">Convert</button></div>
 <pre class="res" id="r1"></pre>
 <h2 style="margin-top:12px">Date to timestamp</h2>
-<div class="row"><input type="datetime-local" id="dt" style="max-width:260px"><button id="d2t">Convert</button></div>
+<div class="row"><input type="datetime-local" id="dt" aria-label="Date and time" style="max-width:260px"><button id="d2t">Convert</button></div>
 <pre class="res" id="r2"></pre>`,
   js: String.raw`
 var now=$('#now');

@@ -1,6 +1,7 @@
 export default {
+  published: '2026-12-25', updated: '2026-12-29',
   slug: 'how-to-decode-a-jwt', h1: 'How to decode a JWT and what its claims mean',
-  title: 'How to Decode a JWT: Header, Payload, Claims and Expiry Explained',
+  title: 'How to Decode a JWT: Header, Payload and Claims Explained',
   description: 'Learn what is inside a JSON Web Token, how to read the header and payload, what exp, iat and nbf mean, and why decoding is not the same as verifying.',
   intro: 'A JSON Web Token looks like random text, but it is three readable pieces joined by dots. Here is how to read one and what to be careful about.',
   tools: ['jwt-decoder', 'base64-encode-decode', 'unix-timestamp-converter'],

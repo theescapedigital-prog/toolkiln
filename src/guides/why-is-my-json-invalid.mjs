@@ -1,4 +1,5 @@
 export default {
+  published: '2026-12-25', updated: '2026-12-29',
   slug: 'why-is-my-json-invalid', h1: 'Why is my JSON invalid? The 8 most common errors',
   title: 'Why Is My JSON Invalid? 8 Common Errors and How to Fix Them',
   description: 'The eight most common reasons JSON fails to parse, with a bad and a fixed example for each. Fix trailing commas, quotes, comments and more.',

@@ -50,7 +50,12 @@ function parse(v){
 }
 function hex(rgb){return '#'+rgb.map(function(n){return ('0'+n.toString(16)).slice(-2)}).join('')}
 function row(label,val,id){
-  return '<label>'+label+'</label><div class="row" style="margin-top:0"><pre class="res" id="'+id+'" style="flex:1;margin:0">'+val+'</pre><button class="ghost" data-copy="#'+id+'">Copy</button></div>';
+  var d=document.createElement('div'),l=document.createElement('label'),r=document.createElement('div'),p=document.createElement('pre'),b=document.createElement('button');
+  l.textContent=label;r.className='row';r.style.marginTop='0';
+  p.className='res';p.id=id;p.style.flex='1';p.style.margin='0';p.textContent=val;
+  b.className='ghost';b.setAttribute('data-copy','#'+id);b.textContent='Copy';b.setAttribute('aria-label','Copy '+label);
+  r.appendChild(p);r.appendChild(b);d.appendChild(l);d.appendChild(r);
+  return d;
 }
 function go(){
   var rgb=parse(inp.value);
@@ -59,7 +64,10 @@ function go(){
   var hsl=rgb2hsl(rgb[0],rgb[1],rgb[2]);
   $('#sw').style.background=hex(rgb);
   $('#pick').value=hex(rgb);
-  $('#res').innerHTML=row('HEX',hex(rgb),'c1')+row('RGB','rgb('+rgb.join(', ')+')','c2')+row('HSL','hsl('+hsl[0]+', '+hsl[1]+'%, '+hsl[2]+'%)','c3');
+  var res=$('#res');res.textContent='';
+  res.appendChild(row('HEX',hex(rgb),'c1'));
+  res.appendChild(row('RGB','rgb('+rgb.join(', ')+')','c2'));
+  res.appendChild(row('HSL','hsl('+hsl[0]+', '+hsl[1]+'%, '+hsl[2]+'%)','c3'));
 }
 inp.addEventListener('input',go);
 $('#pick').addEventListener('input',function(){inp.value=this.value;go()});
